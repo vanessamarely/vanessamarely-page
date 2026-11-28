@@ -67,6 +67,17 @@ const gdg = (slug: string) => event(`https://gdg.community.dev/events/details/${
 
 export const talks: Talk[] = [
   // ---------- 2026 ----------
+  t("2026-11-25", "charla", "Del modelo a la confianza: cómo diseñar IA generativa", "Expl-AI-n", ["IA generativa", "Google PAIR", "UX"], [
+    slides("https://vanessamarely.github.io/gen-ai-google-pair/"),
+    repo("gen-ai-google-pair"),
+    event("https://explain.la/"),
+  ], "medellin"),
+  t("2026-11-21", "charla", "UI generativa sin fricción", "BoyaConf", ["IA", "Performance", "Gemini Nano"], [
+    slides("https://genui-boyaconf-slides.web.app"),
+    { type: "demo", url: "https://genui-boyaconf-demo.web.app/ui/", label: { es: "Demo Mercado campesino", en: "Farmers' market demo" } },
+    repo("web-gen-ui-boyaconf"),
+    event("https://boyaca-dev.org/conf/2026/speaker/vanessa-aristizabal"),
+  ], "tunja"),
   t("2026-11-14", "charla", "Chrome DevTools para agentes", "DevFest Lima", ["DevTools", "IA", "Agentes", "WebMCP"], [
     slides("https://devfest-lima-slides.web.app/agentes-breve/"),
     { type: "demo", url: "https://devfest-lima-mesa.web.app", label: "Demo Mesa" },

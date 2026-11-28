@@ -23,6 +23,25 @@ export type Project = {
 export const projects: Project[] = [
   // ---------- Charlas y talleres ----------
   {
+    repo: "gen-ai-google-pair",
+    title: "Del modelo a la confianza",
+    description: "Presentación web sobre cómo diseñar IA generativa en la que la gente pueda confiar, a partir de la investigación de Google PAIR (People + AI Research). Funciona sin internet.",
+    category: "talk",
+    tags: ["IA generativa", "Google PAIR", "UX"],
+    docs: "https://vanessamarely.github.io/gen-ai-google-pair/",
+    talk: "Expl-AI-n 2026",
+  },
+  {
+    repo: "web-gen-ui-boyaconf",
+    title: "UI generativa sin fricción",
+    description: "Mercado campesino: un asistente con UI generativa y Gemini Nano en el navegador, más el deck de la charla sobre renderizado, streaming y estado para interfaces rápidas y accesibles.",
+    category: "talk",
+    tags: ["IA", "Performance", "Gemini Nano"],
+    demo: "https://genui-boyaconf-demo.web.app/ui/",
+    docs: "https://genui-boyaconf-slides.web.app",
+    talk: "BoyaConf 2026",
+  },
+  {
     repo: "web-devfest26-lima",
     title: "DevFest Lima 2026: UI generativa y DevTools para agentes",
     description: "Código, demos y guías de dos charlas: Nido, un buscador de departamentos con UI generativa, y Mesa, reservas de restaurantes con un panel para depurar agentes.",
@@ -268,6 +287,8 @@ export const categoryLabel: Record<"es" | "en", Record<ProjectCategory, string>>
 
 // English text for each project (title only when it changes). Event names stay as they are.
 const projectEn: Record<string, { title?: string; description: string; talk?: string }> = {
+  "gen-ai-google-pair": { title: "From the model to trust", description: "A web presentation on designing generative AI people can trust, based on Google PAIR (People + AI Research). Works offline." },
+  "web-gen-ui-boyaconf": { title: "Frictionless generative UI", description: "Farmers' market: an assistant with generative UI and Gemini Nano in the browser, plus the talk deck on rendering, streaming and state for fast, accessible interfaces." },
   "web-devfest26-lima": { title: "DevFest Lima 2026: generative UI and DevTools for agents", description: "Code, demos and guides from two talks: Nido, an apartment finder with generative UI, and Mesa, restaurant bookings with a panel for debugging agents." },
   "web-mcp-devfest26-cusco": { title: "WebMCP in action", description: "Ruta Chasqui, a marketplace of experiences in Cusco with 8 WebMCP tools, plus the interactive deck and a guide so your coding agent can make your site agentic." },
   "web-performance-gen-ui": { title: "Web performance in the era of generative UI", description: "An interactive deck with a presenter console and an attendee app, plus Mercadito: a shopping assistant with streaming generative UI and a performance lab." },

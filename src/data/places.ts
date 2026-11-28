@@ -4,6 +4,7 @@ export type PlaceKey = keyof typeof places;
 export const places = {
   medellin: { city: "Medellín", country: "Colombia", code: "COL", lat: 6.25, lon: -75.56 },
   bogota: { city: "Bogotá", country: "Colombia", code: "COL", lat: 4.71, lon: -74.07 },
+  tunja: { city: "Tunja", country: "Colombia", code: "COL", lat: 5.54, lon: -73.36 },
   chia: { city: "Chía", country: "Colombia", code: "COL", lat: 4.86, lon: -74.06 },
   cali: { city: "Cali", country: "Colombia", code: "COL", lat: 3.45, lon: -76.53 },
   barranquilla: { city: "Barranquilla", country: "Colombia", code: "COL", lat: 10.96, lon: -74.8 },
