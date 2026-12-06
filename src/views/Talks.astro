@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import TalkItem from "../components/TalkItem.astro";
 import TalksMap from "../components/TalksMap.astro";
-import { sortedTalks, impact, kindLabel, eventLabel, isGenericEvent, type TalkKind } from "../data/talks";
+import { sortedTalks, impact, kindLabel, eventLabel, isGenericEvent, communities, organizerSites, type TalkKind } from "../data/talks";
 import { places, placeName } from "../data/places";
 import { langOf, useT, localize } from "../i18n";
 import { SITE, PERSON_ID } from "../lib/seo";
@@ -18,13 +18,22 @@ for (const t of sortedTalks) {
 const kinds = Object.keys(kindLabel[lang]) as TalkKind[];
 
 // Each talk with a known place and a known organizer becomes a schema.org Event, so search engines can tie it to Vanessa.
-// Organizer: the talk's own `organizer`, else the event or community name (its event link as url),
+// Organizer: the talk's own `organizer`, else the event or community name,
 // else Vanessa for her YouTube streams. Talks with a generic event name and no organizer are left out.
 const iso2: Record<string, string> = { COL: "CO", ECU: "EC", PER: "PE", BOL: "BO", MEX: "MX", CHL: "CL", GTM: "GT", DOM: "DO", BRA: "BR", ARG: "AR" };
 const pageUrl = `${SITE}${localize(lang, "/charlas/")}`;
 const ogImage = `${SITE}${lang === "en" ? "/og/charlas-en.png" : "/og/charlas.png"}`;
 const performer = { "@type": "Person", "@id": PERSON_ID, name: "Vanessa Aristizábal", url: `${SITE}/` };
 const ownChannel = new Set(["YouTube", "YouTube Live"]);
+// Organizer link: this talk's event link, else another talk's event link at the same event,
+// else the organizer's known site (communities list or organizerSites), else this talks page.
+const eventLinks = new Map<string, string>();
+for (const t of sortedTalks) {
+  const u = t.resources.find((r) => r.type === "event")?.url;
+  if (u && !eventLinks.has(t.event)) eventLinks.set(t.event, u);
+}
+const siteOf = (name: string) =>
+  eventLinks.get(name) ?? communities.find((c) => c.name === name)?.url ?? organizerSites[name] ?? pageUrl;
 const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|[?&]v=|\/live\/)([\w-]{11})/)?.[1];
 const events = sortedTalks.flatMap((talk) => {
   if (!talk.where) return [];
@@ -35,7 +44,7 @@ const events = sortedTalks.flatMap((talk) => {
   const organizer =
     org === "self"
       ? performer
-      : { "@type": org.person ? "Person" : "Organization", name: org.name, ...(org.url && { url: org.url }) };
+      : { "@type": org.person ? "Person" : "Organization", name: org.name, url: org.url ?? eventUrl ?? siteOf(org.name) };
   const online = talk.where === "online";
   const place = online ? null : placeName(lang, talk.where);
   const event = eventLabel(lang, talk.event);

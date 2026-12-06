@@ -548,6 +548,14 @@ const genericEventEn: Record<string, string> = {
   "Taller online": "Online workshop",
   "Mentoría": "Mentoring",
 };
+// Official sites of organizers whose talks have no event link (checked by hand; only real sites).
+export const organizerSites: Record<string, string> = {
+  "Angular Bolivia": "https://ng-bolivia.org/",
+  "Octogatos Conf": "https://octogatosconf.com/",
+  "Código Facilito": "https://codigofacilito.com/",
+  "Gorilla Logic": "https://gorillalogic.com/",
+  "GitHub Community": "https://github.com/community",
+};
 export const isGenericEvent = (name: string) => name in genericEventEn;
 export const eventLabel = (lang: Lang, name: string) => (lang === "en" ? (genericEventEn[name] ?? name) : name);
 
