@@ -17,24 +17,43 @@ for (const t of sortedTalks) {
 }
 const kinds = Object.keys(kindLabel[lang]) as TalkKind[];
 
-// Each talk with a known place becomes a schema.org Event, so search engines can tie it to Vanessa
+// Each talk with a known place and a known organizer becomes a schema.org Event, so search engines can tie it to Vanessa.
+// Organizer: the talk's own `organizer`, else the event or community name (its event link as url),
+// else Vanessa for her YouTube streams. Talks with a generic event name and no organizer are left out.
 const iso2: Record<string, string> = { COL: "CO", ECU: "EC", PER: "PE", BOL: "BO", MEX: "MX", CHL: "CL", GTM: "GT", DOM: "DO", BRA: "BR", ARG: "AR" };
 const pageUrl = `${SITE}${localize(lang, "/charlas/")}`;
+const ogImage = `${SITE}${lang === "en" ? "/og/charlas-en.png" : "/og/charlas.png"}`;
+const performer = { "@type": "Person", "@id": PERSON_ID, name: "Vanessa Aristizábal", url: `${SITE}/` };
+const ownChannel = new Set(["YouTube", "YouTube Live"]);
+const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|[?&]v=|\/live\/)([\w-]{11})/)?.[1];
 const events = sortedTalks.flatMap((talk) => {
   if (!talk.where) return [];
   const eventUrl = talk.resources.find((r) => r.type === "event")?.url;
+  const generic = isGenericEvent(talk.event);
+  const org = talk.organizer ?? (ownChannel.has(talk.event) ? "self" : generic ? null : { name: talk.event, url: eventUrl });
+  if (!org) return [];
+  const organizer =
+    org === "self"
+      ? performer
+      : { "@type": org.person ? "Person" : "Organization", name: org.name, ...(org.url && { url: org.url }) };
   const online = talk.where === "online";
   const place = online ? null : placeName(lang, talk.where);
-  const generic = isGenericEvent(talk.event);
+  const event = eventLabel(lang, talk.event);
+  const videoId = talk.resources.filter((r) => r.type === "video").map((r) => youtubeId(r.url)).find(Boolean);
+  const noEventName = generic || ownChannel.has(talk.event);
+  const kind = talk.kind === "live" ? (lang === "en" ? "Live stream" : "Transmisión en vivo") : kindLabel[lang][talk.kind];
+  const description = `${kind} ${lang === "en" ? "by" : "de"} Vanessa Aristizábal: ${talk.title}${noEventName ? "" : ` (${event})`}.`;
   return [
     {
       "@type": "Event",
-      name: generic || talk.title === talk.event ? talk.title : `${talk.title} · ${eventLabel(lang, talk.event)}`,
+      name: noEventName || talk.title === talk.event ? talk.title : `${talk.title} · ${event}`,
+      description,
       startDate: talk.date,
+      endDate: talk.date,
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: `https://schema.org/${online ? "Online" : "Offline"}EventAttendanceMode`,
       location: online
-        ? { "@type": "VirtualLocation", url: eventUrl ?? pageUrl }
+        ? { "@type": "VirtualLocation", url: eventUrl ?? talk.resources.find((r) => r.type === "video")?.url ?? pageUrl }
         : {
             "@type": "Place",
             name: `${place!.city}, ${place!.country}`,
@@ -44,8 +63,9 @@ const events = sortedTalks.flatMap((talk) => {
               addressCountry: iso2[places[talk.where].code] ?? places[talk.where].code,
             },
           },
-      performer: { "@id": PERSON_ID },
-      ...(!generic && { organizer: { "@type": "Organization", name: talk.event, ...(eventUrl && { url: eventUrl }) } }),
+      image: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : ogImage,
+      performer,
+      organizer,
       ...(eventUrl && { url: eventUrl }),
       keywords: talk.tags.join(", "),
     },

@@ -23,7 +23,11 @@ export type Talk = {
   tags: string[];
   resources: Resource[];
   where?: PlaceKey | "online";
+  organizer?: Organizer; // only when the event name doesn't say who organized it
 };
+
+// Who organized a talk, for the schema.org Event. "self" = Vanessa (her own YouTube channel).
+export type Organizer = "self" | { name: string; url?: string; person?: boolean };
 
 const slides = (url: string): Resource => ({ type: "slides", url });
 const video = (idOrUrl: string): Resource => ({
@@ -59,7 +63,8 @@ const t = (
   tags: string[],
   resources: Resource[] = [],
   where?: PlaceKey | "online",
-): Talk => ({ date, kind, title, event: eventName, tags, resources, where });
+  organizer?: Organizer,
+): Talk => ({ date, kind, title, event: eventName, tags, resources, where, ...(organizer && { organizer }) });
 
 const on = "online" as const;
 
@@ -165,7 +170,7 @@ export const talks: Talk[] = [
   ], "medellin"),
   t("2026-03-05", "charla", "Web MCP y Debugging", "IWD · GDG Quito", ["DevTools", "MCP"], [gdg("google-gdg-quito-presents-iwd-by-gdg-quito")], on),
   t("2026-03-05", "live", "Spec-Driven Development (SDD)", "YouTube Live", ["IA", "SDD"], [video("xeDYyS9SWE4")]),
-  t("2026-02-11", "charla", "While It Compiles: AI DevTools & Debugging", "YouTube Live", ["DevTools", "IA"], [video("https://www.youtube.com/live/MxhnumkBOEA")], on),
+  t("2026-02-11", "charla", "While It Compiles: AI DevTools & Debugging", "YouTube Live", ["DevTools", "IA"], [video("https://www.youtube.com/live/MxhnumkBOEA")], on, { name: "Joel Humberto Gómez Paredes", url: "https://www.youtube.com/@dezkareid", person: true }),
   t("2026-01-31", "charla", "Del editor al deploy: cómo la IA está cambiando el desarrollo web", "YouTube Live", ["IA", "Web"], [video("JwlcjlrsFXI")], on),
 
   // ---------- 2025 ----------
@@ -188,7 +193,7 @@ export const talks: Talk[] = [
   ], "guadalajara"),
   t("2025-10-31", "charla", "Debugging Performance", "Charla online", ["Performance", "DevTools"], [
     video("https://www.youtube.com/live/f24P1LfpBvM?t=19597"),
-  ], on),
+  ], on, { name: "JSConf México", url: "https://www.youtube.com/@jsconf_" }),
   t("2025-10-17", "taller", "Angular Fundamentals", "Sesión virtual", ["Angular"], [
     slides("https://www.canva.com/design/DAGfmf6I8lc/Gfl8u3OWNeZClC8rC2H2wQ/view"),
     repo("angular-cf-taller"),
@@ -230,7 +235,7 @@ export const talks: Talk[] = [
   t("2025-03-06", "live", "CafeCode: refactorizando mi carrera, de nanopartículas a la comunidad", "YouTube Live", ["Carrera"], [video("2gGzm7iNtsw")]),
   t("2025-02-25", "panel", "AI for Web Devs: Tools, Productivity, and Real-Life Experiences", "Panel online", ["IA", "GitHub Copilot"], [
     video("https://www.youtube.com/live/KyySpD_-jZ0"),
-  ], on),
+  ], on, { name: "GDG Bogotá", url: "https://www.youtube.com/@GDGBogotaCO" }),
   t("2025-02-13", "live", "The Phoenix Project: lecciones de DevOps en la vida real", "YouTube Live", ["DevOps", "Libros"], [video("nyXdPmiGF-U")]),
   t("2025-01-10", "taller", "Cómo usar IA en el desarrollo Frontend", "Código Facilito · Futuro del Frontend", ["IA", "Frontend"], [
     slides("https://www.canva.com/design/DAGbwSmR3t8/BDJearJ8eRdsz5SuuEqEuQ/view"),
@@ -260,7 +265,7 @@ export const talks: Talk[] = [
   t("2024-09-24", "charla", "Derribando barreras con JavaScript", "Charla online", ["Accesibilidad", "JavaScript"], [
     slides("https://www.canva.com/design/DAGNZZ2ru5U/NZiWVuiKHUE2wZslVcYKdw/view"),
     video("aswwIfjajKg"),
-  ], on),
+  ], on, { name: "Nerdearla", url: "https://www.youtube.com/@nerdearla" }),
   t("2024-09-21", "charla", "Construyendo el futuro: desarrollo web impulsado por IA", "Pereira Tech Day", ["IA", "Web"], [
     slides("https://www.canva.com/design/DAGROLKLalo/24EJvZ-twJKTpmme4mFmmw/view"),
     event("https://www.pereiratechtalks.com/302603058-pereira-tech-day/"),
@@ -397,7 +402,7 @@ export const talks: Talk[] = [
   t("2022-05-21", "charla", "Web Vitals", "GDSC Fest Perú", ["Performance", "Core Web Vitals"], [slides("https://docs.google.com/presentation/d/1RgfSHA4c__EDfN1Y4l_gas5mQDoL_su_7LS5CM3EpMQ/view"), 
     video("https://www.facebook.com/watch/live/?v=683623102871140"),
   ], on),
-  t("2022-04-23", "charla", "Síndromes del developer", "Charla online", ["Carrera"], [video("https://youtu.be/-K32CP_mEEY")], on),
+  t("2022-04-23", "charla", "Síndromes del developer", "Charla online", ["Carrera"], [video("https://youtu.be/-K32CP_mEEY")], on, { name: "GDG Neiva", url: "https://www.youtube.com/@gdgneiva" }),
   t("2022-04-20", "charla", "Try-n-catch: conociendo Angular", "GDG Xela", ["Angular"], [video("Za8ESXrQHwo")], on),
   t("2022-03-21", "charla", "Crea una app de React de 0 a deploy con GitHub Actions", "IWD · GDSC LATAM", ["React", "GitHub Actions"], [
     repo("demo-despliegue-react-iwd"),
@@ -433,9 +438,9 @@ export const talks: Talk[] = [
   t("2021-05-27", "charla", "Despliegue de apps React y Angular con GitHub Actions", "Charla online", ["GitHub Actions", "Angular", "React"], [
     repo("deploy-angular-example"),
     video("mf6vSghZ3P8"),
-  ], on),
+  ], on, "self"),
   t("2021-04-24", "charla", "Arquitectura de nuestras apps", "Angular Bogotá", ["Angular", "Arquitectura"], [video("https://youtu.be/CI_fO3NZf_g?t=193")], on),
-  t("2021-03-25", "charla", "Creando aplicaciones web", "Charla online", ["Web"], [video("eqPra5Qea2M")], on),
+  t("2021-03-25", "charla", "Creando aplicaciones web", "Charla online", ["Web"], [video("eqPra5Qea2M")], on, "self"),
   t("2021-03-15", "taller", "Taller de React", "Comfeco", ["React"], [video("gA8R5nyayxI"), video("veId2d1L39M")], on),
   t("2021-03-12", "charla", "Tips para conseguir un buen trabajo como dev", "IWD LATAM", ["Carrera"], [slides("https://docs.google.com/presentation/d/1N67EDYSadYEychVqABIa-9D6kj-_5vEO0F-Sm4TPJNo/view"), video("https://youtu.be/6wiCxQgVnn4?t=10651")], on),
   t("2021-03-10", "charla", "Desde los fundamentos en Angular", "Angular Bolivia", ["Angular"], [
